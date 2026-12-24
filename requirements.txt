@@ -1,0 +1,2 @@
+# Only the model adapter (agentkit/llm_anthropic.py) needs this; the kernel is stdlib-only.
+anthropic==2.12.0

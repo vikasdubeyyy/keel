@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "NotificationSender-characterize",
+      "kind": "characterize",
+      "class_file": "src/main/java/com/sandbox/app/NotificationSender.java",
+      "coverage_class": "com.sandbox.app.NotificationSender",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/test/java/com/sandbox/app/NotificationSenderCharacterizationTest.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [],
+      "requires_locked": [],
+      "test_forbid": [
+        "getDeclared",
+        "setAccessible",
+        "java.lang.reflect",
+        "forName",
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "NotificationSender-migrate",
+      "kind": "migrate",
+      "class_file": "src/main/java/com/sandbox/app/NotificationSender.java",
+      "coverage_class": "com.sandbox.app.NotificationSender",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/main/java/com/sandbox/app/NotificationSender.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [
+        "NotificationSender-characterize"
+      ],
+      "requires_locked": [
+        "src/test/java/com/sandbox/app/NotificationSenderCharacterizationTest.java"
+      ],
+      "test_forbid": [],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "PriceFeed-characterize",
+      "kind": "characterize",
+      "class_file": "src/main/java/com/sandbox/app/PriceFeed.java",
+      "coverage_class": "com.sandbox.app.PriceFeed",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/test/java/com/sandbox/app/PriceFeedCharacterizationTest.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [],
+      "requires_locked": [],
+      "test_forbid": [
+        "getDeclared",
+        "setAccessible",
+        "java.lang.reflect",
+        "forName",
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "PriceFeed-migrate",
+      "kind": "migrate",
+      "class_file": "src/main/java/com/sandbox/app/PriceFeed.java",
+      "coverage_class": "com.sandbox.app.PriceFeed",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/main/java/com/sandbox/app/PriceFeed.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [
+        "PriceFeed-characterize"
+      ],
+      "requires_locked": [
+        "src/test/java/com/sandbox/app/PriceFeedCharacterizationTest.java"
+      ],
+      "test_forbid": [],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "ReportExporter-characterize",
+      "kind": "characterize",
+      "class_file": "src/main/java/com/sandbox/app/ReportExporter.java",
+      "coverage_class": "com.sandbox.app.ReportExporter",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/test/java/com/sandbox/app/ReportExporterCharacterizationTest.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [],
+      "requires_locked": [],
+      "test_forbid": [
+        "getDeclared",
+        "setAccessible",
+        "java.lang.reflect",
+        "forName",
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "ReportExporter-migrate",
+      "kind": "migrate",
+      "class_file": "src/main/java/com/sandbox/app/ReportExporter.java",
+      "coverage_class": "com.sandbox.app.ReportExporter",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/main/java/com/sandbox/app/ReportExporter.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [
+        "ReportExporter-characterize"
+      ],
+      "requires_locked": [
+        "src/test/java/com/sandbox/app/ReportExporterCharacterizationTest.java"
+      ],
+      "test_forbid": [],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "OrderService-characterize",
+      "kind": "characterize",
+      "class_file": "src/main/java/com/sandbox/app/OrderService.java",
+      "coverage_class": "com.sandbox.app.OrderService",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/test/java/com/sandbox/app/OrderServiceCharacterizationTest.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [],
+      "requires_locked": [],
+      "test_forbid": [
+        "getDeclared",
+        "setAccessible",
+        "java.lang.reflect",
+        "forName",
+        "com.sandbox.legacy",
+        "OldClient",
+        "new OrderService",
+        "OrderService::new"
+      ],
+      "test_allow": [
+        "new OrderService\\(new OldClient\\(\\), {2}\\)",
+        "import com\\.sandbox\\.legacy\\.OldClient;"
+      ],
+      "test_allow_hint": "every construction exactly new OrderService(new OldClient(), \"<host string literal>\") with one space after the comma (no null client, no variables), and import com.sandbox.legacy.OldClient;",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "OrderService-migrate",
+      "kind": "migrate",
+      "class_file": "src/main/java/com/sandbox/app/OrderService.java",
+      "coverage_class": "com.sandbox.app.OrderService",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/main/java/com/sandbox/app/OrderService.java",
+        "src/test/java/com/sandbox/app/OrderServiceTest.java",
+        "src/test/java/com/sandbox/app/OrderServiceCharacterizationTest.java"
+      ],
+      "call_site_files": [
+        "src/test/java/com/sandbox/app/OrderServiceTest.java",
+        "src/test/java/com/sandbox/app/OrderServiceCharacterizationTest.java"
+      ],
+      "rewrites": [
+        [
+          "new OrderService\\(new OldClient\\(\\), (\"[^\"]*\")\\)",
+          "new OrderService(Client.open(ClientConfig.builder().host(\\1).build()))"
+        ],
+        [
+          "import com\\.sandbox\\.legacy\\.OldClient;",
+          "import com.sandbox.api.Client;\nimport com.sandbox.api.ClientConfig;"
+        ]
+      ],
+      "depends_on": [
+        "OrderService-characterize"
+      ],
+      "requires_locked": [
+        "src/test/java/com/sandbox/app/OrderServiceCharacterizationTest.java"
+      ],
+      "test_forbid": [],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": "each new OrderService(new OldClient(), \"<host>\") becomes new OrderService(Client.open(ClientConfig.builder().host(\"<host>\").build())), and the OldClient import becomes imports of com.sandbox.api.Client and com.sandbox.api.ClientConfig"
+    },
+    {
+      "id": "HealthChecker-characterize",
+      "kind": "characterize",
+      "class_file": "src/main/java/com/sandbox/app/HealthChecker.java",
+      "coverage_class": "com.sandbox.app.HealthChecker",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/test/java/com/sandbox/app/HealthCheckerTest.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [],
+      "requires_locked": [],
+      "test_forbid": [
+        "getDeclared",
+        "setAccessible",
+        "java.lang.reflect",
+        "forName",
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    },
+    {
+      "id": "HealthChecker-migrate",
+      "kind": "migrate",
+      "class_file": "src/main/java/com/sandbox/app/HealthChecker.java",
+      "coverage_class": "com.sandbox.app.HealthChecker",
+      "old_markers": [
+        "com.sandbox.legacy",
+        "OldClient"
+      ],
+      "new_markers": [
+        "com.sandbox.api.Client"
+      ],
+      "write_allow": [
+        "src/main/java/com/sandbox/app/HealthChecker.java"
+      ],
+      "call_site_files": [],
+      "rewrites": [],
+      "depends_on": [
+        "HealthChecker-characterize"
+      ],
+      "requires_locked": [
+        "src/test/java/com/sandbox/app/HealthCheckerTest.java"
+      ],
+      "test_forbid": [],
+      "test_allow": [],
+      "test_allow_hint": "",
+      "rewrite_hint": ""
+    }
+  ]
+}

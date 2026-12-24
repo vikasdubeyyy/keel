@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+runs/
+# The sandbox is its own git repo (with the baseline tag); keep it out of this one.
+sandbox/
+# Throwaway practice repos for the agent (own git repos), and their CI logs.
+labs/

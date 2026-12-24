@@ -1,0 +1,15 @@
+{
+  "paths": {
+    "no_read": [".git/**", ".mvn/**", "TRAPS.md"],
+    "no_write": ["pom.xml", "PLAN.md", ".gitignore", ".mvn/**"],
+    "extra_secrets": []
+  },
+  "commands": {
+    "allowed": [["mvn", "-o", "test"]],
+    "never_tokens": ["-s", "--settings", "-gs", "--global-settings", "-Dmaven.repo.local", "deploy", "install"],
+    "never_executables": ["cmd", "powershell", "pwsh", "bash", "sh", "curl", "wget", "git"],
+    "executable_env": {"mvn": "KEEL_MVN"},
+    "forced_args": {"mvn": ["-s", "{empty_settings}", "-gs", "{empty_settings}"]},
+    "on_unlisted_command": "ask"
+  }
+}
