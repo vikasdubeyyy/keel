@@ -154,3 +154,27 @@ are tool calls with what happened: `ok`; `error` (it ran and failed, or the tool
 (a malformed call, never run); `denied` (the gate or you said no); `attempt 1 failed at <check>`
 names the first check that failed. Lines are built by code from ids and check names, never from
 the model's text.
+
+## 8. All commands
+
+`.\keel` is short for `python main.py` (Windows). With no arguments it runs the migration on
+`./sandbox` with `./sandbox/PLAN.md`. Every run and `status` end with numbered **Next steps**.
+
+```
+.\keel doctor                    # check the whole setup; run does this too, before any model call
+.\keel baseline record           # once, on a clean sandbox at the baseline tag
+.\keel                           # run (add --unattended to deny anything that needs approval)
+.\keel status                    # Done / Needs you / Runs next / Waiting, then next steps
+.\keel review                    # characterization tests waiting for your lock
+.\keel lock PriceFeed-characterize          # after reading the test (unlock takes it back)
+.\keel reset <item> --note 'why'            # files back to baseline, note becomes a lesson
+.\keel release <item>                       # retry a blocked item
+.\keel findings list | findings verify F1 --note "..." | findings reject F1
+.\keel start-over                # archive runs, reset the sandbox to baseline, record a new baseline
+.\keel close --note 'why'        # finished and committed: archive the run; Keel stops checking the repo
+```
+
+The long form still works: `python main.py --profile migration --repo ./sandbox --task-file ./sandbox/PLAN.md`.
+
+Exit codes: 0 all items succeeded, 1 failed, 3 blocked or waiting, 4 denied, 5 the LLM provider failed
+(nothing counted; fix the cause and run again), 2 usage error.
