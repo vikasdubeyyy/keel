@@ -13,6 +13,10 @@ trust it.
 3. Keel checks the result: it builds, the locked tests pass, coverage has not dropped and nothing
    outside the plan changed. If any check fails, the class is not done.
 
+## How it fits together
+
+![Keel architecture](docs/architecture.svg)
+
 ## Try it
 
 You need Git, Python 3.10+, Maven, a JDK and [Ollama](https://ollama.com). No paid key.

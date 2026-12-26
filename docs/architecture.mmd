@@ -1,0 +1,32 @@
+flowchart TD
+    subgraph cli [Command line]
+        main["Run and review commands<br/>main.py"]
+    end
+    subgraph kernel [Generic kernel]
+        runner["Items, attempts, rollback<br/>runner.py"]
+        loop["Model loop<br/>loop.py"]
+        gate["What a call may touch<br/>paths.py, commands.py, gate.py"]
+        tools["Read, edit, run<br/>tools.py"]
+        verify["Outcome, no model<br/>verify.py"]
+    end
+    subgraph profile [Migration profile]
+        workflow["Plan and hooks<br/>workflow.py"]
+        checks["Done checks<br/>verify.py"]
+    end
+    subgraph outside [Outside the kernel]
+        llm["Model provider<br/>llm.py"]
+        repo["Java repository<br/>sandbox/"]
+        state["State, findings, logs<br/>runs/"]
+    end
+
+    main --> runner
+    workflow --> runner
+    runner --> loop
+    loop <-->|messages and tool calls| llm
+    loop --> gate
+    gate -->|allowed| tools
+    tools --> repo
+    runner --> verify
+    verify --> checks
+    checks -->|build, tests, coverage| repo
+    runner --> state
