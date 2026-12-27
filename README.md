@@ -19,7 +19,7 @@ trust it.
 
 ## Try it
 
-You need Git, Python 3.10+, Maven, a JDK and [Ollama](https://ollama.com). No paid key.
+You need Git, Python 3.10+, Maven, JDK 25 and [Ollama](https://ollama.com). No paid key.
 
 ```
 git clone https://github.com/vikasdubeyyy/keel
