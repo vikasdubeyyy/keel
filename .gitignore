@@ -6,3 +6,13 @@ runs/
 sandbox/
 # Throwaway practice repos for the agent (own git repos), and their CI logs.
 labs/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
