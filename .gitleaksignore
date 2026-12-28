@@ -1,0 +1,3 @@
+# Made-up values in redaction tests, not real secrets.
+2b73dc1b954affc7012aec9a70a0905934be9765:tests/test_llm_gemini.py:generic-api-key:28
+2b73dc1b954affc7012aec9a70a0905934be9765:tests/test_output.py:private-key:108
