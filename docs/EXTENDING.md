@@ -7,9 +7,10 @@ python main.py --profile triage --repo <repo> --task-file <ci.log> --unattended
 python main.py --profile triage --repo <repo> findings list
 ```
 
-Read-only: it reports root causes as findings for a human to verify. It never changes files or
-runs commands. An attempt whose findings all sit on failing test lines the log's Surefire summary
-already names fails, with a lesson to read the code those tests call.
+Read-only: it reports root causes as findings for a human to verify. It reads files, lists folders
+and searches the code for a name or error message. It never changes files or runs commands. An
+attempt whose findings all sit on failing test lines the log's Surefire summary already names
+fails, with a lesson to read the code those tests call.
 
 ## A new agent
 
