@@ -52,6 +52,12 @@ see [choosing a model](docs/MODELS.md).
 
 To watch the agent loop with no model at all, run `python demo_fake_llm.py`.
 
+## Tests
+
+```
+python -m unittest
+```
+
 ## Learn more
 
 - [How it works](docs/ARCHITECTURE.md), in five diagrams
@@ -59,8 +65,6 @@ To watch the agent loop with no model at all, run `python demo_fake_llm.py`.
 - [Running it](docs/OPERATIONS.md): commands, outcomes and troubleshooting
 - [Other agents](docs/EXTENDING.md) built on the same kernel
 - [Why it is built this way](DESIGN.md)
-
-Run the tests with `python -m unittest`.
 
 ## License
 
