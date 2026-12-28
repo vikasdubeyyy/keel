@@ -30,6 +30,7 @@ How the pieces fit together: [ARCHITECTURE.md](ARCHITECTURE.md). Why each choice
 | Secret files (`.env`, keys, `.netrc`, `~/.ssh`, `~/.m2/settings.xml`, ...) are refused, checked before the workspace check | `agentkit/paths.py` | `test_paths::test_secrets_inside_workspace`, `test_paths::test_secret_checked_before_workspace` |
 | Protected paths (`.git`, `.mvn`, the plan) are not readable; listing a folder marks them | `agentkit/paths.py`, `profiles/migration/policy.json` | `test_paths::test_protected_reads`, `test_gate::test_listing_protected_dir_denied` |
 | An item may write only its own files; `pom.xml`, `PLAN.md` and `.gitignore` never | `agentkit/runner.py`, `profiles/migration/policy.json` | `test_write_tools::test_allowlist`, `test_write_tools::test_no_write_beats_write_allow`, `test_runner::test_write_scope_is_per_item`, `test_migration_policy::test_task_file_and_gitignore_not_writable` |
+| Search never opens a secret or protected file and never follows a link | `agentkit/tools.py` `search_text`, `agentkit/loop.py` | `test_search::test_secret_and_protected_files_are_never_opened`, `test_search::test_links_are_not_followed` |
 | Writes are size-capped and atomic | `agentkit/tools.py` | `test_write_tools::test_size_cap`, `test_write_tools::test_no_temp_files_left` |
 | A failed attempt's writes are rolled back; files outside its scope are untouched | `agentkit/runner.py` | `test_runner::test_failure_rolls_back_and_lesson_reaches_next_attempt`, `test_runner::test_rollback_does_not_touch_files_outside_scope` |
 
@@ -50,6 +51,7 @@ How the pieces fit together: [ARCHITECTURE.md](ARCHITECTURE.md). Why each choice
 | Guarantee | Enforced in | Proven by |
 |---|---|---|
 | Tool output is redacted before it is appended to messages, logged, or saved | `agentkit/redact.py`, `agentkit/loop.py` | `test_output::test_secrets_never_reach_messages_log_or_spill`, `test_redact::test_token_shapes` |
+| Search redacts a file before matching, so it can neither show nor confirm a secret of a known shape | `agentkit/tools.py` `search_text` | `test_search::test_searching_for_a_secret_does_not_confirm_it`, `test_search::test_cutting_a_long_line_cannot_split_a_secret` |
 | The API key's exact value is redacted everywhere, whatever its shape | `main.py` `with_key_redaction`, `agentkit/redact.py` | `test_cli::test_key_of_any_shape_is_redacted`, `test_redact::test_env_values_redacted` |
 | `doctor` and setup checks name a missing key but never print a value | `main.py`, `agentkit/llm*.py` | `test_cli::test_key_value_is_never_printed`, `test_llm_backends::test_checks_name_what_is_missing_without_values` |
 | The key is read only from the environment or the git-ignored `.env`, and never loaded into the environment children inherit | `main.py` `load_settings`, adapters | `test_cli::test_allowlisted_settings_are_read`, `test_output::test_secret_looking_passthrough_rejected` |

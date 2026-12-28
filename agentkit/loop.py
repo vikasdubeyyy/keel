@@ -214,6 +214,8 @@ def _execute(call: ToolCall, profile: AgentProfile, approver: Approver | None,
             if tool.access == "list":
                 policy = profile.path_policy
                 args["mark"] = lambda p: classify_path(p, policy, "read").kind != "ok"
+        if tool.needs_redact:
+            args["redact"] = lambda t: redact(t, profile.redact_patterns)
         if command_v is not None:
             args[tool.command_arg] = list(command_v.argv)
             args["ctx"] = _command_context(profile, output_dir)

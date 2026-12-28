@@ -12,7 +12,7 @@ import os
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from agentkit.output import capture
 
@@ -41,6 +41,7 @@ class Tool:
     access: str | None = None  # "read" | "list" | "write" | "command"
     path_arg: str = "path"     # argument holding the path (read/list/write tools)
     command_arg: str = "argv"  # argument holding the argv list (command tools)
+    needs_redact: bool = False  # True: the kernel also passes `redact`, for tools that select text
 
 
 def _is_int(value: Any) -> bool:
@@ -168,6 +169,159 @@ def list_dir(path: str, max_entries: int = 200,
     if total > len(lines):
         note = f"first {len(lines)} of {total}, alphabetical; use a more specific path"
     return ToolResult(text="\n".join(lines), note=note)
+
+
+SEARCH_MAX_MATCHES = 50
+SEARCH_QUERY_MAX_CHARS = 200
+SEARCH_LINE_CHARS = 200                 # shown per matching line, cut around the match
+SEARCH_FILE_MAX_BYTES = 2 * 1024 * 1024  # larger files are skipped and counted, never half-searched
+SEARCH_MAX_FILES = 50_000
+SEARCH_TIMEOUT_S = 30.0                 # checked between files
+
+
+def _query_problem(query: object) -> str | None:
+    if not isinstance(query, str) or not query.strip():
+        return "query must be a non-empty string"
+    if len(query) > SEARCH_QUERY_MAX_CHARS:
+        return f"query is longer than {SEARCH_QUERY_MAX_CHARS} characters"
+    if any(c in query for c in "\r\n\x00"):
+        return "query must be a single line of text"
+    try:
+        query.encode("utf-8")
+    except UnicodeEncodeError:
+        return "query is not valid text"
+    return None
+
+
+def _walk(top: str, blocked: Callable[[str], bool], skipped: dict[str, int]) -> Iterator[str]:
+    """Regular files under top, alphabetically. A blocked folder is not entered; links are not followed."""
+    if os.path.isfile(top):
+        if blocked(top):
+            skipped["protected"] += 1
+        else:
+            yield top
+        return
+    pending = [top]
+    while pending:
+        folder = pending.pop()
+        try:
+            with os.scandir(folder) as it:
+                entries = sorted(it, key=lambda e: e.name)
+        except OSError:
+            skipped["unreadable"] += 1
+            continue
+        folders = []
+        for e in entries:
+            try:
+                is_link = e.is_symlink() or getattr(e, "is_junction", lambda: False)()
+                is_dir, is_file = e.is_dir(follow_symlinks=False), e.is_file(follow_symlinks=False)
+            except OSError:
+                skipped["unreadable"] += 1
+                continue
+            if is_link:
+                skipped["link"] += 1
+            elif blocked(e.path):
+                skipped["protected"] += 1
+            elif is_dir:
+                folders.append(e.path)
+            elif is_file:  # pipes, sockets and devices are ignored: opening one can hang
+                yield e.path
+        pending.extend(reversed(folders))
+
+
+def _cut_around(line: str, at: int, length: int) -> str:
+    start = max(0, min(at - (SEARCH_LINE_CHARS - length) // 2, len(line) - SEARCH_LINE_CHARS))
+    end = start + max(SEARCH_LINE_CHARS, length)
+    return ("..." if start else "") + line[start:end] + ("..." if end < len(line) else "")
+
+
+def _search_file(raw: bytes, query: str, redact: Callable[[str], str]) -> list[str] | None:
+    """Matching lines, already redacted. None: the file matches, but redaction changed its line count.
+
+    The whole file is redacted BEFORE matching and cutting. So a cut cannot split a secret into a
+    piece no pattern knows, and searching for a secret looks the same as searching for nothing.
+    """
+    text = redact(raw.decode("utf-8", errors="replace"))
+    if query not in text:
+        return []
+    raw_lines, lines = raw.split(b"\n"), text.split("\n")
+    if len(raw_lines) != len(lines):
+        return None
+    hits, offset = [], 0
+    for number, (raw_line, line) in enumerate(zip(raw_lines, lines), 1):
+        at = line.find(query)
+        if at >= 0:
+            hits.append(f"  {number} (offset {offset}): {_cut_around(line.rstrip(chr(13)), at, len(query))}")
+        offset += len(raw_line) + 1
+    return hits
+
+
+def search_text(path: str, query: str, max_matches: int = SEARCH_MAX_MATCHES, *,
+                mark: Callable[[str], bool], redact: Callable[[str], str]) -> ToolResult:
+    """Find a literal text in one file or every file under a folder.
+
+    mark(path) -> True means the model may not read it: the file is never opened. mark and redact
+    are injected by the kernel, never by the model, and have no default: without them the call
+    fails. Literal on purpose: a regex from the model can take exponential time.
+    """
+    problem = _query_problem(query)
+    if problem:
+        return error(problem)
+    if not os.path.exists(path):
+        return error("path not found")
+
+    def blocked(p: str) -> bool:
+        try:
+            return mark(p) is not False
+        except Exception:  # noqa: BLE001 - fail closed
+            return True
+
+    needle = query.encode("utf-8")
+    skipped = dict.fromkeys(("protected", "link", "binary", "too large", "unreadable",
+                             "with multi-line secrets"), 0)
+    out: list[str] = []
+    notes: list[str] = []
+    matches = files = 0
+    deadline = time.monotonic() + SEARCH_TIMEOUT_S
+    for file in _walk(path, blocked, skipped):
+        if files >= SEARCH_MAX_FILES or time.monotonic() > deadline:
+            notes.append(f"incomplete: stopped after {files} file(s); search a more specific path")
+            break
+        files += 1
+        try:
+            with open(file, "rb") as f:
+                raw = f.read(SEARCH_FILE_MAX_BYTES + 1)
+        except OSError:
+            skipped["unreadable"] += 1
+            continue
+        if len(raw) > SEARCH_FILE_MAX_BYTES:
+            skipped["too large"] += 1
+            continue
+        if b"\x00" in raw:
+            skipped["binary"] += 1
+            continue
+        if needle not in raw:
+            continue  # cheap check first: only files that can match are redacted
+        hits = _search_file(raw, query, redact)
+        if hits is None:
+            skipped["with multi-line secrets"] += 1
+            continue
+        if hits:
+            room = max_matches - matches
+            if room > 0:
+                out.append(file)
+                out.extend(hits[:room])
+            matches += len(hits)
+            if matches > max_matches:
+                notes.append(f"stopped at {max_matches} matches; there are more: "
+                             "use a longer query or a more specific path")
+                break
+    if not matches and not notes:
+        notes.append(f"no match in {files} file(s)")
+    left_out = ", ".join(f"{n} {why}" for why, n in skipped.items() if n)
+    if left_out:
+        notes.append(f"not searched: {left_out}")
+    return ToolResult(text="\n".join(out), note="; ".join(notes))
 
 
 def _atomic_write(path: str, data: bytes) -> None:
@@ -324,6 +478,28 @@ BUILTIN_TOOLS: dict[str, Tool] = {
             "required": ["path"],
         },
         access="list",
+    ),
+}
+
+# Opt-in, not part of BUILTIN_TOOLS: a profile adds it when its agent has to find code by itself.
+SEARCH_TOOLS: dict[str, Tool] = {
+    "search_text": Tool(
+        name="search_text",
+        fn=search_text,
+        description="Find an exact, case-sensitive text (not a pattern) in one file or in every file "
+                    "under a folder. Returns each file with its matching line numbers; pass a "
+                    "line's offset to read_file to read from there.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "File or folder; \".\" is the workspace root."},
+                "query": {"type": "string", "description": "Exact text on one line, e.g. a name from "
+                                                           "a stack trace or an error message."},
+            },
+            "required": ["path", "query"],
+        },
+        access="list",  # the start path is gated; the kernel's `mark` decides every file below it
+        needs_redact=True,
     ),
 }
 
