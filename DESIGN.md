@@ -29,6 +29,16 @@ in the file is not counted. A NUL byte means binary: error, no content shown.
 `max_entries` regardless of directory size and gives deterministic alphabetical output.
 Symlinks (and Windows junctions) are shown as `[symlink]` and never followed.
 
+**search_text redacts before it matches.** It finds a literal text in a file or folder, so an agent
+does not spend its tool calls listing folders. Every file goes through the kernel's `mark` (the
+same classify_path) before it is opened; links are not followed. The whole file is redacted first,
+then matched and cut: cutting first could leave a piece of a secret that no pattern recognises, and
+matching first would let the model confirm a guessed secret. If redaction changes a file's line
+count, the file is left out and counted, because its line numbers would be wrong. Literal text
+only: a regex from the model can take exponential time. The caps on matches, file size, files and
+time are all reported in the note. `Tool.needs_redact` asks the kernel for the profile's redactor;
+the gate is unchanged. It is opt-in (`SEARCH_TOOLS`): triage uses it, migration does not.
+
 **Caps never trigger an extra LLM call, and every call is paired.** The loop counts model turns
 and tool executions separately. If the tool-call cap is hit in the middle of a reply, the
 remaining calls in that reply get a "not executed" error result so pairing holds, and the run
@@ -263,7 +273,7 @@ and a key, because it costs money.
 
 **M8: a second profile shows the kernel is generic, with two seams fixed.** `profiles/triage/`
 is a read-only CI-failure triager built only from kernel parts:
-- **Tools:** `read_file`, `list_dir` and `report_finding`. No write tools, no command policy, and
+- **Tools:** `read_file`, `list_dir`, `search_text` (added later) and `report_finding`. No write tools, no command policy, and
   a path policy with no write scope.
 - **Read roots:** the repo, plus the CI log's folder when the log is outside the repo.
 - **Plan:** one item per log, with an id taken from the log's content hash, so the same log is

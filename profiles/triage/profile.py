@@ -17,7 +17,7 @@ from typing import Any, Mapping
 from agentkit.findings import FindingPolicy
 from agentkit.paths import PathPolicy, is_inside
 from agentkit.profile import AgentProfile, Limits
-from agentkit.tools import BUILTIN_TOOLS
+from agentkit.tools import BUILTIN_TOOLS, SEARCH_TOOLS
 from agentkit.verify import CheckResult, VerifyResult
 from agentkit.workflow import Block, Workflow
 
@@ -32,7 +32,8 @@ SUMMARY_ENTRY = re.compile(r"^\[ERROR\]\s+(?:Run \d+:\s+)?([A-Za-z_]\w*)(?:\$[\w
 
 SYSTEM_PROMPT = """You triage one failed CI run. You can only read files; you cannot change anything.
 
-Read the CI log first, then the source files it points to. Find the root cause, not the first
+Read the CI log first, then the source files it points to; search_text finds a class, method or
+error message when you do not know its file. Find the root cause, not the first
 error line. For each cause, call report_finding with the repo file and line where it comes from,
 one category, and a short description. Report at most a few findings. When you are finished,
 reply with a one-paragraph summary and no tool calls. Code checks your findings."""
@@ -129,6 +130,6 @@ def build_profile(repo: str, log_path: str | None, *, limits: Limits | None = No
         finding_policy=FindingPolicy(categories=CATEGORIES),
         checks=lambda: hooks.checks(log),
     )
-    return AgentProfile(name="triage", system_prompt=SYSTEM_PROMPT, tools=dict(BUILTIN_TOOLS),
+    return AgentProfile(name="triage", system_prompt=SYSTEM_PROMPT, tools={**BUILTIN_TOOLS, **SEARCH_TOOLS},
                         limits=limits or Limits(max_iterations=25, max_tool_calls=25),
                         path_policy=policy, workflow=workflow)

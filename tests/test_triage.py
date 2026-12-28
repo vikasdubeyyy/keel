@@ -90,7 +90,7 @@ class TriageCase(unittest.TestCase):
 class ProfileShapeTests(TriageCase):
     def test_profile_is_read_only(self):
         p = build_profile(self.repo, self.log)
-        self.assertEqual(sorted(p.tools), ["list_dir", "read_file"])
+        self.assertEqual(sorted(p.tools), ["list_dir", "read_file", "search_text"])
         self.assertIsNone(p.command_policy)
         self.assertIsNone(p.path_policy.write_allow)
         self.assertEqual(p.path_policy.roots, PathPolicy(roots=(self.repo, self.logs)).roots)
