@@ -31,7 +31,7 @@ flowchart TB
         runner["runner.py<br/>plan items, attempts, blocks,<br/>snapshot and rollback, next steps"]
         loop["loop.py<br/>model loop, execute()"]
         gate["paths.py + commands.py + gate.py<br/>classify_path, command shapes,<br/>allow / ask / deny"]
-        tools["tools.py<br/>read, list, write, edit, run_command"]
+        tools["tools.py<br/>read, list, search, write, edit, run_command"]
         guard["output.py + redact.py + stuck.py<br/>caps, redaction, stuck detector"]
         stores["state.py, findings.py, lessons.py, log.py<br/>files only code writes"]
         router["router.py<br/>StaticRouter: AGENT_MODEL"]
